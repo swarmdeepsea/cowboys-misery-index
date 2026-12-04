@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://swarmdeepsea.github.io/cowboys-misery-index/og.png">
 <meta property="og:url" content="https://swarmdeepsea.github.io/cowboys-misery-index/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>⭐</text></svg>">
 <style>
 :root{--bg:#0b1320;--panel:#121d2e;--line:#22324a;--ink:#e8edf4;--mute:#8a9ab0;--silver:#b7c2d0;--blue:#3b6fd8;--red:#e2483d;--gold:#e8b44a}
 *{box-sizing:border-box}
@@ -39,6 +40,15 @@ tr.dal td{background:#16284a;font-weight:700}
 tr.dal .bar{background:var(--blue)}
 .grid2{display:grid;grid-template-columns:300px 1fr;gap:24px}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.grid2>*{min-width:0}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.chart svg{min-width:720px}.games{font-size:13px}}
+button.pill{font:inherit}
+.grave{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:12px 14px}
+.gcard .yr{font-size:12px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.gcard .sc{font-size:20px;font-weight:800;margin:2px 0 4px}
+.gcard p{margin:0 0 6px;font-size:14px;color:var(--silver)}
+.gcard a{font-size:13px}
 .sliders label{display:block;font-size:14px;margin-bottom:12px}
 .sliders input{width:100%}
 .sliders small{color:var(--mute);display:block}
@@ -67,6 +77,12 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
 </div></header>
 
 <section><div class="wrap">
+  <h2>The playoff graveyard: all 10 January losses since 2000</h2>
+  <p class="sub">4 wins, 10 losses. No trip past the divisional round since the 1995 season. Peak win chance is the highest the nflverse model gave Dallas during the game.</p>
+  <div class="grave" id="grave"></div>
+</div></section>
+
+<section><div class="wrap">
   <h2>The league table of suffering</h2>
   <p class="sub">Think a different kind of pain matters more? Drag the weights. The ranking recalculates live. Every input is standardised across the 32 teams, so a weight of 2 counts twice as much as a weight of 1.</p>
   <div class="grid2">
@@ -76,7 +92,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
     <div>
       <p class="verdict" id="verdict"></p>
       <p class="sub" id="robust" style="margin-top:-6px"></p>
-      <table id="league"><thead></thead><tbody></tbody></table>
+      <div class="tscroll"><table id="league"><thead></thead><tbody></tbody></table></div>
     </div>
   </div>
 </div></section>
@@ -84,43 +100,44 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
 <section><div class="wrap">
   <h2>Across all four leagues: the richest team in sports, the emptiest trophy shelf</h2>
   <p class="sub" id="xl-lead"></p>
-  <div class="chart"><svg id="xl" viewBox="0 0 960 440" width="100%"></svg></div>
+  <div class="chart"><svg id="xl" role="img" aria-label="Forbes 2025 franchise value against final-four trips since 2000" viewBox="0 0 960 440" width="100%"></svg></div>
   <p class="legend"><i style="background:#3b6fd8"></i>NFL<i style="background:#e2483d"></i>NBA<i style="background:#e8b44a"></i>MLB · Final four = NFL conference title game, NBA conference finals, MLB LCS, NHL conference finals. Seasons 2000 to 2025.</p>
+  <p class="sub" style="margin-top:16px"><b style="color:var(--ink)">Even the rest of Dallas gets to January.</b> Since 2000 the Mavericks reached 5 final fours and won the 2011 title, the Stars reached 6, and the Rangers reached 3 and won the 2023 World Series. The Cowboys: 0.</p>
   <h3 style="margin:26px 0 8px;font-size:18px">Every NFL, NBA, MLB and NHL franchise with zero final-four trips since 2000</h3>
-  <table class="games" id="zero"><thead><tr><th>Team</th><th>League</th><th>Forbes 2025 value</th><th>Note</th></tr></thead><tbody></tbody></table>
+  <div class="tscroll"><table class="games" id="zero"><thead><tr><th>Team</th><th>League</th><th>Forbes 2025 value</th><th>Note</th></tr></thead><tbody></tbody></table></div>
   <p class="legend" style="margin-top:10px">Sources: <a href="https://en.wikipedia.org/wiki/NBA_conference_finals">NBA conference finals</a>, <a href="https://en.wikipedia.org/wiki/League_Championship_Series">MLB League Championship Series</a>, <a href="https://en.wikipedia.org/wiki/2025_Stanley_Cup_playoffs">Stanley Cup playoffs</a> (one page per season), <a href="https://en.wikipedia.org/wiki/Forbes%27_list_of_the_most_valuable_sports_teams">Forbes' most valuable sports teams</a> (via Wikipedia), nflverse for the NFL. Counted under current franchise names. Full counts for all 124 teams in <a href="https://github.com/swarmdeepsea/cowboys-misery-index/blob/main/other_sports.json">other_sports.json</a>.</p>
 </div></section>
 
 <section><div class="wrap">
   <h2>Hope vs. payoff</h2>
   <p class="sub">Across: how often Vegas said your team would win (average pregame win chance from the point spread). Up: what you actually got back in January (playoff wins per season). The bottom right is the cruelest corner: told to believe every week, paid back with nothing.</p>
-  <div class="chart"><svg id="scatter" viewBox="0 0 960 460" width="100%"></svg></div>
+  <div class="chart"><svg id="scatter" role="img" aria-label="Average pregame win chance against playoff wins per season, all 32 NFL teams" viewBox="0 0 960 460" width="100%"></svg></div>
 </div></section>
 
 <section><div class="wrap">
   <h2>Every Cowboys season, expectation vs. result</h2>
   <p class="sub">Grey: wins the point spreads predicted. Blue: wins they actually got. The label under each year is how it ended.</p>
-  <div class="chart"><svg id="seasons" viewBox="0 0 960 330" width="100%"></svg></div>
+  <div class="chart"><svg id="seasons" role="img" aria-label="Cowboys spread-implied wins against actual wins by season" viewBox="0 0 960 330" width="100%"></svg></div>
   <p class="legend"><i style="background:#56657a"></i>Expected wins (spread-implied)<i style="background:var(--blue)"></i>Actual wins<i style="background:var(--red)"></i>Blown games (led, had 80%+ win chance, lost)</p>
 </div></section>
 
 <section><div class="wrap">
   <h2>Every Cowboys game since 2000, coloured by pain</h2>
   <p class="sub">One square per game, one row per season. Hover any square for the score. The bright red ones are the games the Cowboys led, had at least an 80% chance to win, and lost.</p>
-  <div class="chart"><svg id="heat" viewBox="0 0 960 600" width="100%"></svg></div>
+  <div class="chart"><svg id="heat" role="img" aria-label="Every Cowboys game since 2000 by season, coloured by result" viewBox="0 0 960 600" width="100%"></svg></div>
   <p class="legend"><i style="background:#2b4a7e"></i>Win<i style="background:#7a3a3a"></i>Loss<i style="background:#ff3b30"></i>Blown (80%+ win chance, lost)<i style="background:#7a3a3a;outline:2px solid #e8b44a"></i>Playoff loss<i style="background:#e8edf4;border-radius:50%"></i>Primetime or Thanksgiving</p>
 </div></section>
 
 <section><div class="wrap">
-  <h2>The heartbreak file</h2>
+  <h2>The heartbreak file: the 12 surest leads they lost (of 41)</h2>
   <p class="sub">Losses where the Cowboys led and the win-probability model gave them at least an 80% chance at some point. Sorted by how sure it looked.</p>
-  <table class="games" id="blown"><thead><tr><th>Season</th><th>Game</th><th>Final</th><th>Peak lead</th><th>Peak win chance</th></tr></thead><tbody></tbody></table>
+  <div class="tscroll"><table class="games" id="blown"><thead><tr><th>Season</th><th>Game</th><th>Final</th><th>Peak lead</th><th>Peak win chance</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <section><div class="wrap">
   <h2>Who did it to them</h2>
-  <p class="sub">Losses to division rivals weigh double in a fan's memory. Here is where they came from since 2000.</p>
-  <div class="chart"><svg id="rivals" viewBox="0 0 960 170" width="100%"></svg></div>
+  <p class="sub">Losses to division rivals hurt the most. Here is where they came from since 2000 (the Cardinals were in the NFC East until 2001).</p>
+  <div class="chart"><svg id="rivals" role="img" aria-label="Cowboys losses to division rivals since 2000" viewBox="0 0 960 170" width="100%"></svg></div>
 </div></section>
 
 <section class="method"><div class="wrap">
@@ -177,10 +194,10 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
   [dal.blown,"blown games","Led with an 80%+ win chance, lost"]];
  $("#cards").innerHTML=cards.map(c=>`<div class="card"><b>${c[0]}</b><span>${c[1]}</span><span class="vs">${c[2]}</span></div>`).join("");
  const last=D.latest_blown;
- if(last&&last.season===2026) $("#fresh").innerHTML=`Still happening: ${last.gameday.slice(5)==="11-26"?"on Thanksgiving "+last.season:"in "+last.season+" week "+last.week}, the Cowboys led the ${NAMES[last.opp]} by ${last.max_lead}, the model had them at ${pct(last.max_wp)}, and they lost ${last.pf}-${last.pa}.`; else $("#fresh").remove();
+ if(last&&last.season===2026) $("#fresh").innerHTML=`Still happening: ${last.gameday.slice(5)==="11-26"?"on Thanksgiving "+last.season:"in "+last.season+" week "+last.week}, the Cowboys led the ${NAMES[last.opp]} by ${last.max_lead}, the model had them at ${pct(last.max_wp)}, and they lost ${last.pa}-${last.pf}.`; else $("#fresh").remove();
  // sliders
  const W=COMP.map(c=>c.w);
- $("#presets").innerHTML=Object.keys(PRESETS).map(p=>`<span class="pill" data-p="${p}">${p}</span>`).join("");
+ $("#presets").innerHTML=Object.keys(PRESETS).map(p=>`<button type="button" class="pill" data-p="${p}">${p}</button>`).join("");
  $("#sliders").insertAdjacentHTML("beforeend",COMP.map((c,i)=>`<label>${c.label} <b id="wv${i}">${c.w}</b><input type="range" min="0" max="3" step="0.25" value="${c.w}" data-i="${i}"><small>${c.note}</small></label>`).join(""));
  document.querySelectorAll("#sliders input").forEach(el=>el.oninput=()=>{W[el.dataset.i]=+el.value;$("#wv"+el.dataset.i).textContent=el.value;draw()});
  document.querySelectorAll(".pill").forEach(el=>el.onclick=()=>{PRESETS[el.dataset.p].forEach((v,i)=>{W[i]=v;const s=document.querySelector(`#sliders input[data-i="${i}"]`);s.value=v;$("#wv"+i).textContent=v});draw()});
@@ -192,11 +209,11 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
   const ranked=[...T].sort((a,b)=>b.score-a.score); ranked.forEach((t,i)=>t.rank=i+1);
   const r=dal.rank; $("#h-rank").textContent="#"+r;
   const top=ranked[0];
-  $("#verdict").innerHTML= r===1?`With these weights, Cowboys fans have it <b>worst of all 32</b>.`:`With these weights, Cowboys fans rank <b>#${r} of 32</b>. Only ${ranked.slice(0,r-1).map(t=>NAMES[t.team]).join(", ")} fans have it worse.`;
+  $("#verdict").innerHTML= W.every(w=>w===0)?"Set at least one weight above 0 to rank the fanbases.":r===1?`With these weights, Cowboys fans have it <b>worst of all 32</b>.`:`With these weights, Cowboys fans rank <b>#${r} of 32</b>. Only ${ranked.slice(0,r-1).map(t=>NAMES[t.team]).join(", ")} fans have it worse.`;
   const cols=[["rank","#"],["team","Team"],["score","Misery"],["blown","Blown"],["po","Playoffs"],["one_and_done","1-and-done"],["false_hope","False hope"],["vegas_gap","vs Vegas"],["prime_losses","Spotlight L"]];
-  $("#league thead").innerHTML="<tr>"+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join("")+"</tr>";
-  document.querySelectorAll("#league th").forEach(th=>th.onclick=()=>{sortKey=th.dataset.k;draw()});
-  const sk={rank:t=>-t.rank,team:t=>t.team,po:t=>-t.po_w,vegas_gap:t=>-t.vegas_gap}[sortKey]||(t=>t[sortKey]);
+  $("#league thead").innerHTML="<tr>"+cols.map(c=>`<th data-k="${c[0]}" tabindex="0" role="button" aria-label="Sort by ${c[1]}">${c[1]}</th>`).join("")+"</tr>";
+  document.querySelectorAll("#league th").forEach(th=>{th.onclick=()=>{sortKey=th.dataset.k;draw()};th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sortKey=th.dataset.k;draw()}}});
+  const sk={rank:t=>-t.rank,team:t=>NAMES[t.team],po:t=>-t.po_w,vegas_gap:t=>-t.vegas_gap}[sortKey]||(t=>t[sortKey]);
   const rows=[...T].sort((a,b)=>{const x=sk(a),y=sk(b);return typeof x==="string"?x.localeCompare(y):y-x});
   $("#league tbody").innerHTML=rows.map(t=>`<tr class="${t.team==="DAL"?"dal":""}"><td>${t.rank}</td><td>${NAMES[t.team]}</td><td><span class="bar" style="width:${t.score*.7}px"></span>${t.score.toFixed(0)}</td><td>${t.blown}</td><td>${t.po_w}-${t.po_l}</td><td>${t.one_and_done}</td><td>${t.false_hope}</td><td>${t.vegas_gap>0?"+":""}${t.vegas_gap.toFixed(1)}</td><td>${t.prime_losses}</td></tr>`).join("");
  }
@@ -255,8 +272,21 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
     if(g[9]){const r=el.querySelector("rect");show(r,[{fill:"#7a3a3a"},{fill:"#7a3a3a",offset:.01},{fill:"#ff7a70",offset:.45},{fill:"#ff3b30"}],{delay:FLASH+(bi++)*FLASH_STEP,duration:300,easing:"ease-out"})}});
    if(call){call.style.opacity="";show(call,[{opacity:0},{opacity:1}],{delay:FLASH+bi*FLASH_STEP+150,duration:350})}}
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();run()},{threshold:.35});io.observe(s)})();
+ // playoff graveyard (facts: nflverse games.csv; box scores: Pro-Football-Reference)
+ const GRAVE=[[2023,"WC","GB",1,32,48,60,"202401140dal","12-5 and the NFC's No. 2 seed, down 27-0 at home to the No. 7 Packers."],
+  [2022,"DIV","SF",0,12,19,63,"202301220sfo","The last drive dies on a direct snap to Ezekiel Elliott at center."],
+  [2021,"WC","SF",1,17,23,56,"202201160dal","Dak Prescott's QB draw on the final play; the clock runs out before the spike."],
+  [2018,"DIV","LA",0,22,30,64,"201901120ram","The Rams run all over them at the Coliseum."],
+  [2016,"DIV","GB",1,31,34,62,"201701150dal","13-3 with rookies Dak and Zeke. Rodgers finds Jared Cook on the sideline; Mason Crosby's 51-yarder at the gun."],
+  [2014,"DIV","GB",0,21,26,80,"201501110gnb","Dez Bryant's fourth-down catch at the 1 is overturned on review."],
+  [2009,"DIV","MIN",0,3,34,53,"201001170min","A week after the first playoff win in 13 years, a 34-3 rout in Minnesota."],
+  [2007,"DIV","NYG",1,17,21,78,"200801130dal","13-3 and the NFC's top seed, beaten at home by the Giants, who went on to win the Super Bowl."],
+  [2006,"WC","SEA",0,20,21,84,"200701060sea","Tony Romo bobbles the hold on the go-ahead field goal late in the fourth quarter."],
+  [2003,"WC","CAR",0,10,29,45,"200401030car","Bill Parcells' first playoff trip in Dallas ends in Carolina."]];
+ $("#grave").innerHTML=GRAVE.map(g=>`<div class="gcard"><div class="yr">${g[0]} season · ${ROUND[g[1]]} · ${g[3]?"vs":"at"} ${NAMES[g[2]]}</div><div class="sc">L ${g[4]}-${g[5]}</div><p>${g[8]}</p><a href="https://www.pro-football-reference.com/boxscores/${g[7]}.htm" rel="noopener">Box score</a> <span style="color:var(--mute);font-size:13px">· peak win chance ${g[6]}%</span></div>`).join("");
  // blown table
- $("#blown tbody").innerHTML=dal.blown_list.map(b=>`<tr><td>${b.season}</td><td>${b.game_type==="REG"?"Week "+b.week:ROUND[b.game_type]} vs ${NAMES[b.opp]}</td><td>L ${b.pf}-${b.pa}</td><td>${b.max_lead} pts</td><td>${pct(b.max_wp)}</td></tr>`).join("");
+ const wpf=x=>x>=.995?(x*100).toFixed(1)+"%":pct(x);
+ $("#blown tbody").innerHTML=dal.blown_list.map(b=>`<tr><td>${b.season}</td><td>${b.game_type==="REG"?"Week "+b.week:ROUND[b.game_type]} ${b.home?"vs":"at"} ${NAMES[b.opp]}</td><td>${b.pfr?`<a href="https://www.pro-football-reference.com/boxscores/${b.pfr}.htm" rel="noopener">L ${b.pf}-${b.pa}</a>`:`L ${b.pf}-${b.pa}`}</td><td>${b.max_lead} pts</td><td>${wpf(b.max_wp)}</td></tr>`).join("");
  // rivals
  (function(){const s=$("#rivals"),R=D.rivals||{};const ent=Object.entries(R).sort((a,b)=>b[1]-a[1]);const mx=Math.max(...ent.map(e=>e[1]));let h="";
   ent.forEach(([k,v],i)=>{const y=14+i*36;h+=`<text x="120" y="${y+16}" text-anchor="end" style="fill:#e8edf4;font-size:13px">${NAMES[k]}</text><rect x="130" y="${y}" width="${v/mx*700}" height="24" rx="3" fill="#e2483d"/><text x="${136+v/mx*700}" y="${y+17}" style="fill:#e8edf4;font-size:13px">${v} losses</text>`});
