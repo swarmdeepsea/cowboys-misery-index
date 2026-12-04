@@ -75,6 +75,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
     </div>
     <div>
       <p class="verdict" id="verdict"></p>
+      <p class="sub" id="robust" style="margin-top:-6px"></p>
       <table id="league"><thead></thead><tbody></tbody></table>
     </div>
   </div>
@@ -91,6 +92,13 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
   <p class="sub">Grey: wins the point spreads predicted. Blue: wins they actually got. The label under each year is how it ended.</p>
   <div class="chart"><svg id="seasons" viewBox="0 0 960 330" width="100%"></svg></div>
   <p class="legend"><i style="background:#56657a"></i>Expected wins (spread-implied)<i style="background:var(--blue)"></i>Actual wins<i style="background:var(--red)"></i>Blown games (led, had 80%+ win chance, lost)</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Every Cowboys game since 2000, coloured by pain</h2>
+  <p class="sub">One square per game, one row per season. Hover any square for the score. The bright red ones are the games the Cowboys led, had at least an 80% chance to win, and lost.</p>
+  <div class="chart"><svg id="heat" viewBox="0 0 960 600" width="100%"></svg></div>
+  <p class="legend"><i style="background:#2b4a7e"></i>Win<i style="background:#7a3a3a"></i>Loss<i style="background:#ff3b30"></i>Blown (80%+ win chance, lost)<i style="background:#7a3a3a;outline:2px solid #e8b44a"></i>Playoff loss<i style="background:#e8edf4;border-radius:50%"></i>Primetime or Thanksgiving</p>
 </div></section>
 
 <section><div class="wrap">
@@ -114,6 +122,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
     <li><b>Vegas letdown:</b> regular-season wins the point spreads implied, minus wins actually earned. Spread to win chance uses a normal curve with a 13.45-point standard deviation.</li>
     <li><b>Spotlight losses:</b> losses kicking off at 7pm ET or later, plus Thanksgiving games. Nationally televised pain.</li>
     <li><b>No payoff:</b> conference championship games reached (1 point each) and Super Bowls won (2 each), counted against the misery.</li>
+    <li><b>Robustness:</b> the ranking is recomputed under every combination of 0.5, 1 and 2 as the six weights (729 in all), so the result doesn't hinge on one choice of weights.</li>
     <li>Default score = weighted sum of standardised inputs, rescaled 0 to 100. 2026 games count through the latest final; the 2026 season is left out of the false-hope count until it finishes.</li>
   </ul>
   <h2 style="margin-top:22px">Data sources</h2>
@@ -207,6 +216,16 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
   s.innerHTML=h;
   s.querySelectorAll(".sb").forEach(g=>{const x=S[g.dataset.i];g.onmousemove=e=>showTip(e,`<b>${x.season}</b>: ${x.w}-${x.l}<br>Spreads implied ${x.exp} wins<br>Playoffs: ${x.made?x.po_w+"-"+x.po_l:"missed"}<br>Blown games: ${x.blown}`);g.onmouseleave=hideTip});
  })();
+ // robustness
+ if(D.robust){const r=D.robust;$("#robust").innerHTML=`Not cherry-picked: across all ${r.n} ways to weight the six inputs at 0.5, 1 or 2, the Cowboys rank #1 in ${r.rank1}, top 3 in ${r.top3} (${Math.round(r.top3/r.n*100)}%), and never lower than #${r.worst}.`}
+ // heatmap
+ (function(){const s=$("#heat"),G=D.dal_games||[];if(!G.length)return;const yrs=[...new Set(G.map(g=>g[0]))];const rowsBy={};G.forEach(g=>(rowsBy[g[0]]=rowsBy[g[0]]||[]).push(g));
+  const cw=36,chh=19,L=48,Tp=8;s.setAttribute("viewBox",`0 0 ${L+21*(cw+3)+10} ${Tp+yrs.length*(chh+3)+8}`);let h="";
+  yrs.forEach((y,ri)=>{const yy=Tp+ri*(chh+3);h+=`<text x="${L-8}" y="${yy+14}" text-anchor="end">${y}</text>`;
+   rowsBy[y].forEach((g,ci)=>{const [se,wk,po,opp,pf,pa,wp,pr,dv,bl]=g,win=pf>pa,tie=pf===pa,blown=!!bl;const x=L+ci*(cw+3);
+    const fill=win?"#2b4a7e":tie?"#56657a":blown?"#ff3b30":"#7a3a3a";
+    h+=`<g class="hg" data-g="${G.indexOf(g)}"><rect x="${x}" y="${yy}" width="${cw}" height="${chh}" rx="3" fill="${fill}" ${po&&!win?'stroke="#e8b44a" stroke-width="2.5"':po?'stroke="#e8b44a" stroke-width="1" stroke-dasharray="2 2"':''}/>${pr?`<circle cx="${x+cw-6}" cy="${yy+6}" r="2.6" fill="#e8edf4"/>`:""}<text x="${x+cw/2-3}" y="${yy+13.5}" text-anchor="middle" style="font-size:9.5px;fill:${win?"#9db4dc":"#f3c9c5"}">${opp}</text></g>`})});
+  s.innerHTML=h;s.querySelectorAll(".hg").forEach(el=>{const g=G[el.dataset.g];el.onmousemove=e=>showTip(e,`<b>${g[0]} ${g[2]?"playoffs":"week "+g[1]}</b> vs ${NAMES[g[3]]}<br>${g[4]>g[5]?"W":g[4]<g[5]?"L":"T"} ${g[4]}-${g[5]}<br>Peak win chance ${g[6]}%${g[7]?"<br>Primetime or Thanksgiving":""}${g[8]?"<br>Division rival":""}`);el.onmouseleave=hideTip})})();
  // blown table
  $("#blown tbody").innerHTML=dal.blown_list.map(b=>`<tr><td>${b.season}</td><td>${b.game_type==="REG"?"Week "+b.week:ROUND[b.game_type]} vs ${NAMES[b.opp]}</td><td>L ${b.pf}-${b.pa}</td><td>${b.max_lead} pts</td><td>${pct(b.max_wp)}</td></tr>`).join("");
  // rivals

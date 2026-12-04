@@ -30,7 +30,7 @@ t['prime']=(t.gametime>='19:00')|((t.weekday=='Thursday')&(t.gameday.str[5:7]=='
 t['prime_loss']=t.loss&t.prime
 t['div_loss']=t.loss&(t['div']==1)
 t['to_csv']=0
-t.to_csv('team_games.csv',index=False)
+t.to_csv('team_games.csv',index=False); t0=t
 seasons=sorted(t.season.unique())
 res={}
 for team,d in t.groupby('team'):
@@ -95,3 +95,14 @@ for t in j['teams']:
     for k,v in list(t.items()):
         if isinstance(v,float): t[k]=round(v,3)
 json.dump(j,open('misery.web.json','w'),separators=(',',':'))
+# every Cowboys game, compact, for the heatmap: [season, week, playoff, opp, pf, pa, peak win %, spotlight, division, blown]
+dg=t0[t0.team=='DAL'].sort_values('gameday')
+j['dal_games']=[[int(r.season),int(r.week),int(r.playoff),r.opp,int(r.pf),int(r.pa),int(round((r.max_wp if r.max_wp==r.max_wp else 0)*100)),int(r.prime),int(r['div']==1),int(r.blown)] for _,r in dg.iterrows()]
+# robustness: Dallas rank under every 0.5/1/2 weighting of the six inputs
+import itertools
+Z=df[['z_'+k for k in comp.columns]].values; teams=list(df.index); ranks=[]
+for wv in itertools.product([0.5,1,2],repeat=len(comp.columns)):
+    sc=Z@np.array(wv); order=np.argsort(-sc); ranks.append(int(list(order).index(teams.index('DAL')))+1)
+j['robust']={'n':len(ranks),'rank1':ranks.count(1),'top3':sum(r<=3 for r in ranks),'worst':max(ranks),'median':float(np.median(ranks))}
+json.dump(j,open('misery.web.json','w'),separators=(',',':'))
+print(j['robust'])

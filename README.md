@@ -4,7 +4,7 @@
 
 How miserable has it been to be a Dallas Cowboys fan since 2000? This app scores all 32 NFL fanbases on six kinds of pain, from real game and play-by-play data, and lets you reweight them live.
 
-With the default weights the Cowboys rank **#2 of 32** (behind the Chargers). Highlights, 2000 to Dec 3, 2026:
+With the default weights the Cowboys rank **#2 of 32** (behind the Chargers). Across all 729 ways to weight the six inputs at 0.5, 1 or 2, they rank #1 in 196, top 3 in 701 (96%), and never lower than #6. Highlights, 2000 to Dec 3, 2026:
 
 | Stat | Cowboys | Note |
 | --- | --- | --- |
@@ -13,6 +13,13 @@ With the default weights the Cowboys rank **#2 of 32** (behind the Chargers). Hi
 | Primetime + Thanksgiving losses | 72 | Most in the NFL |
 | False-hope seasons | 9 | Won 62.5%+ of first-half games, then 0 playoff wins |
 | Blown games | 41 | Led, had an 80%+ win chance, lost |
+
+## What's on the page
+- Live league table with weight sliders and presets
+- Hope vs. payoff scatter (pregame win chance vs. playoff wins per season)
+- Every Cowboys season: spread-implied vs. actual wins, and how it ended
+- Every Cowboys game since 2000 as a heatmap, blown games in bright red
+- The heartbreak file (biggest blown leads) and losses by division rival
 
 ## Metrics
 - **Heartbreak**: share of losses where the team led and the nflverse win-probability model had it at 80% or better.
