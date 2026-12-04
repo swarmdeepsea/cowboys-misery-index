@@ -82,6 +82,16 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
 </div></section>
 
 <section><div class="wrap">
+  <h2>Across all four leagues: the richest team in sports, the emptiest trophy shelf</h2>
+  <p class="sub" id="xl-lead"></p>
+  <div class="chart"><svg id="xl" viewBox="0 0 960 440" width="100%"></svg></div>
+  <p class="legend"><i style="background:#3b6fd8"></i>NFL<i style="background:#e2483d"></i>NBA<i style="background:#e8b44a"></i>MLB · Final four = NFL conference title game, NBA conference finals, MLB LCS, NHL conference finals. Seasons 2000 to 2025.</p>
+  <h3 style="margin:26px 0 8px;font-size:18px">Every NFL, NBA, MLB and NHL franchise with zero final-four trips since 2000</h3>
+  <table class="games" id="zero"><thead><tr><th>Team</th><th>League</th><th>Forbes 2025 value</th><th>Note</th></tr></thead><tbody></tbody></table>
+  <p class="legend" style="margin-top:10px">Sources: <a href="https://en.wikipedia.org/wiki/NBA_conference_finals">NBA conference finals</a>, <a href="https://en.wikipedia.org/wiki/League_Championship_Series">MLB League Championship Series</a>, <a href="https://en.wikipedia.org/wiki/2025_Stanley_Cup_playoffs">Stanley Cup playoffs</a> (one page per season), <a href="https://en.wikipedia.org/wiki/Forbes%27_list_of_the_most_valuable_sports_teams">Forbes' most valuable sports teams</a> (via Wikipedia), nflverse for the NFL. Counted under current franchise names. Full counts for all 124 teams in <a href="https://github.com/swarmdeepsea/cowboys-misery-index/blob/main/other_sports.json">other_sports.json</a>.</p>
+</div></section>
+
+<section><div class="wrap">
   <h2>Hope vs. payoff</h2>
   <p class="sub">Across: how often Vegas said your team would win (average pregame win chance from the point spread). Up: what you actually got back in January (playoff wins per season). The bottom right is the cruelest corner: told to believe every week, paid back with nothing.</p>
   <div class="chart"><svg id="scatter" viewBox="0 0 960 460" width="100%"></svg></div>
@@ -232,6 +242,23 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
  (function(){const s=$("#rivals"),R=D.rivals||{};const ent=Object.entries(R).sort((a,b)=>b[1]-a[1]);const mx=Math.max(...ent.map(e=>e[1]));let h="";
   ent.forEach(([k,v],i)=>{const y=14+i*36;h+=`<text x="120" y="${y+16}" text-anchor="end" style="fill:#e8edf4;font-size:13px">${NAMES[k]}</text><rect x="130" y="${y}" width="${v/mx*700}" height="24" rx="3" fill="#e2483d"/><text x="${136+v/mx*700}" y="${y+17}" style="fill:#e8edf4;font-size:13px">${v} losses</text>`});
   s.innerHTML=h})();
+ // cross-league
+ fetch("other_sports.json").then(r=>r.json()).then(O=>{const F=O.forbes,zero=O.zero,val=Object.fromEntries(F.map(f=>[f.team,f.value]));
+  const avg=(F.reduce((a,f)=>a+f.ff,0)/F.length).toFixed(1);
+  const zf=zero.filter(z=>val[z.team]).map(z=>z.team);const runner=Math.max(...zf.filter(t=>t!=="Dallas Cowboys").map(t=>val[t]));
+  $("#xl-lead").innerHTML=`Forbes has ranked the Cowboys the most valuable team in sports every year since 2016 ($13B in 2025). Of the ${F.length} NFL, NBA and MLB teams in its 2025 top 50, they averaged ${avg} final-four trips since 2000. Dallas reached <b>zero</b>. Only ${zero.length} of the 124 current franchises in the four leagues share that zero, and the Cowboys are worth $${(13-runner).toFixed(1)}B more than the richest of them.`;
+  const s=$("#xl"),L=60,R=930,Tp=20,B=390,x0=5,x1=13.6,y1=12;const X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>B-v/y1*(B-Tp);let h="";
+  for(let v=6;v<=13;v++)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${B}" stroke="#22324a"/><text x="${X(v)}" y="${B+16}" text-anchor="middle">$${v}B</text>`;
+  for(let v=0;v<=12;v+=2)h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#22324a"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  h+=`<text x="${(L+R)/2}" y="${B+36}" text-anchor="middle">Forbes 2025 franchise value</text><text transform="translate(16 ${(Tp+B)/2}) rotate(-90)" text-anchor="middle">Final-four trips since 2000</text>`;
+  const C={NFL:"#3b6fd8",NBA:"#e2483d",MLB:"#e8b44a"};
+  F.forEach(f=>{const d=f.team==="Dallas Cowboys";const jit=(f.team.length%5-2)*1.6;h+=`<g class="xp" data-t="${f.team}"><circle cx="${X(f.value)}" cy="${Y(f.ff)+(d?0:jit)}" r="${d?10:6}" fill="${C[f.league]}" fill-opacity="${d?1:.75}" stroke="${d?"#fff":"none"}" stroke-width="2"/></g>`;
+   if(d)h+=`<text x="${X(f.value)-14}" y="${Y(f.ff)-14}" text-anchor="end" style="fill:#e8edf4;font-size:13px;font-weight:700">Cowboys: $13B, 0 final fours</text>`;
+   if(f.ff>=9){const lf=f.team==="Boston Celtics";h+=`<text x="${X(f.value)+(lf?-9:9)}" y="${Y(f.ff)+4}" text-anchor="${lf?"end":"start"}">${f.team.split(" ").pop()}</text>`}});
+  s.innerHTML=h;s.querySelectorAll(".xp").forEach(g=>{const f=F.find(x=>x.team===g.dataset.t);g.onmousemove=e=>showTip(e,`<b>${f.team}</b> (${f.league})<br>Forbes 2025: $${f.value}B<br>Final fours since 2000: ${f.ff}`);g.onmouseleave=hideTip});
+  const NOTE={"Houston Texans":"Founded 2002","Seattle Kraken":"Founded 2021","Utah Mammoth":"Founded 2024","New Orleans Pelicans":"Arrived 2002","Charlotte Hornets":"Founded 2004 (as Bobcats)","Dallas Cowboys":"Most valuable team in sports"};
+  $("#zero tbody").innerHTML=zero.sort((a,b)=>(val[b.team]||0)-(val[a.team]||0)).map(z=>`<tr${z.team==="Dallas Cowboys"?' style="background:#16284a;font-weight:700"':""}><td>${z.team}</td><td>${z.league}</td><td>${val[z.team]?"$"+val[z.team]+"B":"outside top 50"}</td><td>${NOTE[z.team]||""}</td></tr>`).join("");
+ });
  $("#asof").textContent="Data through "+D.asof+".";
 });
 </script>

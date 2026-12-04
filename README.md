@@ -16,6 +16,7 @@ With the default weights the Cowboys rank **#2 of 32** (behind the Chargers). Ac
 
 ## What's on the page
 - Live league table with weight sliders and presets
+- Across all four leagues: Forbes 2025 franchise value vs. final-four trips since 2000 for the 44 NFL, NBA and MLB teams in Forbes' top 50, plus every NFL, NBA, MLB and NHL franchise with zero final-four trips (12 of 124; Dallas is the richest by $5.5B)
 - Hope vs. payoff scatter (pregame win chance vs. playoff wins per season)
 - Every Cowboys season: spread-implied vs. actual wins, and how it ended
 - Every Cowboys game since 2000 as a heatmap, blown games in bright red
@@ -35,6 +36,9 @@ Each input is z-scored across the 32 teams, weighted, summed, and rescaled 0 to 
 - Games, scores, spreads, kickoff times: [nflverse/nfldata `games.csv`](https://github.com/nflverse/nfldata/blob/master/data/games.csv) (Lee Sharpe)
 - Play-by-play and win probability 2000 to 2026: [nflverse-data pbp releases](https://github.com/nflverse/nflverse-data/releases/tag/pbp)
 
+## Other leagues
+`other_sports.json` holds final-four trips since 2000 (NBA conference finals, MLB LCS, NHL conference finals, NFL conference title games) for all 124 current franchises, and Forbes' 2025 values. NBA, MLB, NHL and Forbes numbers were read from Wikipedia ([NBA conference finals](https://en.wikipedia.org/wiki/NBA_conference_finals), [League Championship Series](https://en.wikipedia.org/wiki/League_Championship_Series), the yearly Stanley Cup playoffs pages, [Forbes' list](https://en.wikipedia.org/wiki/Forbes%27_list_of_the_most_valuable_sports_teams)); `build_other_sports.py` checks the totals (104 NBA, 104 MLB, 99 NHL after leaving out the deactivated Coyotes) and writes the file.
+
 ## Rebuild the data
 ```bash
 pip install pandas pyarrow
@@ -43,6 +47,7 @@ curl -sL -o games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/
 python extract.py     # -> pbp_game_summary.csv
 python metrics.py     # -> misery.json, misery.web.json
 cp misery.web.json misery.json   # the page reads misery.json
+python build_other_sports.py   # -> other_sports.json
 ```
 
 The site is one static `index.html` with no build step.
