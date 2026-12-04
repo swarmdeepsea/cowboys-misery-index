@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Cowboys Misery Index: how bad has it really been since 2000?</title>
+<meta name="description" content="Real NFL data on every game since 2000: blown leads, false hope, playoff flops and primetime losses. How Cowboys fan suffering ranks against all 32 fanbases.">
+<meta property="og:title" content="The Cowboys Misery Index">
+<meta property="og:description" content="0 NFC title games since 2000. 4-10 in the playoffs. 72 primetime and Thanksgiving losses, the most in the NFL. Ranked against all 32 fanbases with real data.">
+<meta property="og:image" content="https://swarmdeepsea.github.io/cowboys-misery-index/og.png">
+<meta property="og:url" content="https://swarmdeepsea.github.io/cowboys-misery-index/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#0b1320;--panel:#121d2e;--line:#22324a;--ink:#e8edf4;--mute:#8a9ab0;--silver:#b7c2d0;--blue:#3b6fd8;--red:#e2483d;--gold:#e8b44a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#8fb3ff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 24px;border-bottom:1px solid var(--line)}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:8px 0 12px;font-weight:800}
+h1 .rank{color:var(--red)}
+.lead{font-size:19px;color:var(--silver);max-width:760px;margin:0}
+h2{font-size:24px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:760px}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.card span{color:var(--mute);font-size:14px}
+.card .vs{display:block;margin-top:6px;font-size:13px;color:var(--silver)}
+.fresh{margin-top:18px;background:#2a1418;border:1px solid #5a2a2e;border-radius:10px;padding:12px 16px;color:#f3c9c5}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+th{color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr.dal td{background:#16284a;font-weight:700}
+.bar{display:inline-block;height:10px;background:var(--red);border-radius:2px;vertical-align:middle;margin-right:6px}
+tr.dal .bar{background:var(--blue)}
+.grid2{display:grid;grid-template-columns:300px 1fr;gap:24px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.sliders label{display:block;font-size:14px;margin-bottom:12px}
+.sliders input{width:100%}
+.sliders small{color:var(--mute);display:block}
+.pill{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;margin:0 6px 6px 0;cursor:pointer;color:var(--ink)}
+.pill:hover{border-color:var(--silver)}
+.verdict{font-size:18px;margin:0 0 14px}
+.verdict b{color:var(--red)}
+svg text{fill:var(--mute);font-size:11px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px;vertical-align:middle}
+.games td,.games th{text-align:left}
+.method li{margin-bottom:6px;color:var(--silver)}
+footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
+.tip{position:fixed;pointer-events:none;background:#000d;color:#fff;padding:6px 9px;border-radius:6px;font-size:13px;display:none;z-index:5;max-width:260px}
+</style>
+</head>
+<body>
+<div class="tip" id="tip"></div>
+<header><div class="wrap">
+  <div class="kicker">The Cowboys Misery Index · NFL, 2000 to today</div>
+  <h1>Cowboys fans have had the <span class="rank" id="h-rank">#2</span> most miserable ride in the NFL since 2000.</h1>
+  <p class="lead">Not the worst team. The worst <em>feeling</em>. We scored all 32 fanbases on blown leads, false hope, playoff flops, Vegas letdowns and losses on the biggest stage, using every game and every play since 2000.</p>
+  <div class="cards" id="cards"></div>
+  <div class="fresh" id="fresh"></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>The league table of suffering</h2>
+  <p class="sub">Think a different kind of pain matters more? Drag the weights. The ranking recalculates live. Every input is standardised across the 32 teams, so a weight of 2 counts twice as much as a weight of 1.</p>
+  <div class="grid2">
+    <div class="sliders" id="sliders">
+      <div id="presets"></div>
+    </div>
+    <div>
+      <p class="verdict" id="verdict"></p>
+      <table id="league"><thead></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Hope vs. payoff</h2>
+  <p class="sub">Across: how often Vegas said your team would win (average pregame win chance from the point spread). Up: what you actually got back in January (playoff wins per season). The bottom right is the cruelest corner: told to believe every week, paid back with nothing.</p>
+  <div class="chart"><svg id="scatter" viewBox="0 0 960 460" width="100%"></svg></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Every Cowboys season, expectation vs. result</h2>
+  <p class="sub">Grey: wins the point spreads predicted. Blue: wins they actually got. The label under each year is how it ended.</p>
+  <div class="chart"><svg id="seasons" viewBox="0 0 960 330" width="100%"></svg></div>
+  <p class="legend"><i style="background:#56657a"></i>Expected wins (spread-implied)<i style="background:var(--blue)"></i>Actual wins<i style="background:var(--red)"></i>Blown games (led, had 80%+ win chance, lost)</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The heartbreak file</h2>
+  <p class="sub">Losses where the Cowboys led and the win-probability model gave them at least an 80% chance at some point. Sorted by how sure it looked.</p>
+  <table class="games" id="blown"><thead><tr><th>Season</th><th>Game</th><th>Final</th><th>Peak lead</th><th>Peak win chance</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Who did it to them</h2>
+  <p class="sub">Losses to division rivals weigh double in a fan's memory. Here is where they came from since 2000.</p>
+  <div class="chart"><svg id="rivals" viewBox="0 0 960 170" width="100%"></svg></div>
+</div></section>
+
+<section class="method"><div class="wrap">
+  <h2>How it's measured</h2>
+  <ul>
+    <li><b>Heartbreak:</b> share of a team's losses in which it led and the nflverse win-probability model gave it 80% or better at some point.</li>
+    <li><b>Playoff pain:</b> one-and-done exits plus playoff losses as the betting favourite, per playoff trip, scaled by the square root of trips (more trips means more chances to be crushed).</li>
+    <li><b>False hope:</b> finished seasons where the team won at least 62.5% of its first-half games, then won zero playoff games.</li>
+    <li><b>Vegas letdown:</b> regular-season wins the point spreads implied, minus wins actually earned. Spread to win chance uses a normal curve with a 13.45-point standard deviation.</li>
+    <li><b>Spotlight losses:</b> losses kicking off at 7pm ET or later, plus Thanksgiving games. Nationally televised pain.</li>
+    <li><b>No payoff:</b> conference championship games reached (1 point each) and Super Bowls won (2 each), counted against the misery.</li>
+    <li>Default score = weighted sum of standardised inputs, rescaled 0 to 100. 2026 games count through the latest final; the 2026 season is left out of the false-hope count until it finishes.</li>
+  </ul>
+  <h2 style="margin-top:22px">Data sources</h2>
+  <ul>
+    <li>Game results, point spreads, kickoff times: <a href="https://github.com/nflverse/nfldata/blob/master/data/games.csv">nflverse/nfldata games.csv</a> (Lee Sharpe).</li>
+    <li>Play-by-play and win probability, 2000 to 2026: <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp">nflverse-data pbp releases</a>.</li>
+    <li>Relocated franchises are merged (STL to LA, SD to LAC, OAK to LV). Code, data and the full rebuild pipeline: <a href="https://github.com/swarmdeepsea/cowboys-misery-index">GitHub repo</a>.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">Built for <a href="https://poidh.xyz/base/bounty/1571">poidh bounty #1571</a>. Open source, MIT. <span id="asof"></span></div></footer>
+
+<script>
+const NAMES={ARI:"Cardinals",ATL:"Falcons",BAL:"Ravens",BUF:"Bills",CAR:"Panthers",CHI:"Bears",CIN:"Bengals",CLE:"Browns",DAL:"Cowboys",DEN:"Broncos",DET:"Lions",GB:"Packers",HOU:"Texans",IND:"Colts",JAX:"Jaguars",KC:"Chiefs",LA:"Rams",LAC:"Chargers",LV:"Raiders",MIA:"Dolphins",MIN:"Vikings",NE:"Patriots",NO:"Saints",NYG:"Giants",NYJ:"Jets",PHI:"Eagles",PIT:"Steelers",SEA:"Seahawks",SF:"49ers",TB:"Buccaneers",TEN:"Titans",WAS:"Commanders"};
+const ROUND={WC:"Wild Card",DIV:"Divisional",CON:"Conf. title",SB:"Super Bowl"};
+const COMP=[
+ {k:"heartbreak",label:"Heartbreak",note:"blown leads as a share of losses",f:t=>t.blown/Math.max(t.losses,1),w:1},
+ {k:"playoff_pain",label:"Playoff pain",note:"one-and-dones and playoff upsets",f:t=>(t.one_and_done+t.po_upset_losses)/Math.max(t.po_apps,1)*Math.sqrt(t.po_apps),w:1.25},
+ {k:"false_hope",label:"False hope",note:"hot starts that won no playoff game",f:t=>t.false_hope,w:1},
+ {k:"vegas_letdown",label:"Vegas letdown",note:"wins below what the spreads implied",f:t=>-t.vegas_gap,w:.75},
+ {k:"spotlight",label:"Spotlight losses",note:"primetime and Thanksgiving losses",f:t=>t.prime_losses,w:.75},
+ {k:"no_payoff",label:"No payoff",note:"no title games, no rings",f:t=>-(t.conf_games+2*t.sb_wins),w:1.25}];
+const PRESETS={"Default":[1,1.25,1,.75,.75,1.25],"Only January matters":[0,2,1,0,0,2],"Choke artists":[2,1,1,0,1,0],"Expectations fan":[0.5,1,2,2,1,0.5],"Equal weights":[1,1,1,1,1,1]};
+const $=s=>document.querySelector(s), tip=$("#tip");
+function showTip(e,h){tip.innerHTML=h;tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-270)+"px";tip.style.top=(e.clientY+12)+"px"}
+function hideTip(){tip.style.display="none"}
+const pct=x=>Math.round(x*100)+"%";
+fetch("misery.json").then(r=>r.json()).then(D=>{
+ const T=D.teams, by=Object.fromEntries(T.map(t=>[t.team,t])), dal=by.DAL;
+ // z-scores
+ COMP.forEach(c=>{const v=T.map(c.f),m=v.reduce((a,b)=>a+b)/v.length,s=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));T.forEach((t,i)=>t["Z"+c.k]=(v[i]-m)/s)});
+ const rankOf=(arr,key,team,desc=true)=>[...arr].sort((a,b)=>desc?b[key]-a[key]:a[key]-b[key]).findIndex(t=>t.team===team)+1;
+ // cards
+ const zeroCon=T.filter(t=>t.conf_games===0).map(t=>NAMES[t.team]).filter(n=>n!=="Cowboys");
+ const primeRank=rankOf(T,"prime_losses","DAL");
+ const fh=dal.seasons.filter(s=>s.season<2026);
+ const cards=[
+  [dal.conf_games,"NFC title games reached since 2000","Only the "+zeroCon.slice(0,-1).join(", ")+" and "+zeroCon.slice(-1)+" also have zero conference title trips"],
+  [dal.po_w+"-"+dal.po_l,"playoff record","in "+dal.po_apps+" trips; "+dal.one_and_done+" one-and-dones"],
+  [dal.prime_losses,"primetime and Thanksgiving losses",primeRank===1?"Most in the NFL":"#"+primeRank+" in the NFL"],
+  [dal.false_hope,"false-hope seasons","Hot first half, zero playoff wins"],
+  [dal.blown,"blown games","Led with an 80%+ win chance, lost"]];
+ $("#cards").innerHTML=cards.map(c=>`<div class="card"><b>${c[0]}</b><span>${c[1]}</span><span class="vs">${c[2]}</span></div>`).join("");
+ const last=D.latest_blown;
+ if(last&&last.season===2026) $("#fresh").innerHTML=`Still happening: ${last.gameday.slice(5)==="11-26"?"on Thanksgiving "+last.season:"in "+last.season+" week "+last.week}, the Cowboys led the ${NAMES[last.opp]} by ${last.max_lead}, the model had them at ${pct(last.max_wp)}, and they lost ${last.pf}-${last.pa}.`; else $("#fresh").remove();
+ // sliders
+ const W=COMP.map(c=>c.w);
+ $("#presets").innerHTML=Object.keys(PRESETS).map(p=>`<span class="pill" data-p="${p}">${p}</span>`).join("");
+ $("#sliders").insertAdjacentHTML("beforeend",COMP.map((c,i)=>`<label>${c.label} <b id="wv${i}">${c.w}</b><input type="range" min="0" max="3" step="0.25" value="${c.w}" data-i="${i}"><small>${c.note}</small></label>`).join(""));
+ document.querySelectorAll("#sliders input").forEach(el=>el.oninput=()=>{W[el.dataset.i]=+el.value;$("#wv"+el.dataset.i).textContent=el.value;draw()});
+ document.querySelectorAll(".pill").forEach(el=>el.onclick=()=>{PRESETS[el.dataset.p].forEach((v,i)=>{W[i]=v;const s=document.querySelector(`#sliders input[data-i="${i}"]`);s.value=v;$("#wv"+i).textContent=v});draw()});
+ let sortKey="score";
+ function draw(){
+  T.forEach(t=>t.raw=COMP.reduce((a,c,i)=>a+W[i]*t["Z"+c.k],0));
+  const mn=Math.min(...T.map(t=>t.raw)),mx=Math.max(...T.map(t=>t.raw));
+  T.forEach(t=>t.score=mx>mn?(t.raw-mn)/(mx-mn)*100:0);
+  const ranked=[...T].sort((a,b)=>b.score-a.score); ranked.forEach((t,i)=>t.rank=i+1);
+  const r=dal.rank; $("#h-rank").textContent="#"+r;
+  const top=ranked[0];
+  $("#verdict").innerHTML= r===1?`With these weights, Cowboys fans have it <b>worst of all 32</b>.`:`With these weights, Cowboys fans rank <b>#${r} of 32</b>. Only ${ranked.slice(0,r-1).map(t=>NAMES[t.team]).join(", ")} fans have it worse.`;
+  const cols=[["rank","#"],["team","Team"],["score","Misery"],["blown","Blown"],["po","Playoffs"],["one_and_done","1-and-done"],["false_hope","False hope"],["vegas_gap","vs Vegas"],["prime_losses","Spotlight L"]];
+  $("#league thead").innerHTML="<tr>"+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join("")+"</tr>";
+  document.querySelectorAll("#league th").forEach(th=>th.onclick=()=>{sortKey=th.dataset.k;draw()});
+  const sk={rank:t=>-t.rank,team:t=>t.team,po:t=>-t.po_w,vegas_gap:t=>-t.vegas_gap}[sortKey]||(t=>t[sortKey]);
+  const rows=[...T].sort((a,b)=>{const x=sk(a),y=sk(b);return typeof x==="string"?x.localeCompare(y):y-x});
+  $("#league tbody").innerHTML=rows.map(t=>`<tr class="${t.team==="DAL"?"dal":""}"><td>${t.rank}</td><td>${NAMES[t.team]}</td><td><span class="bar" style="width:${t.score*.7}px"></span>${t.score.toFixed(0)}</td><td>${t.blown}</td><td>${t.po_w}-${t.po_l}</td><td>${t.one_and_done}</td><td>${t.false_hope}</td><td>${t.vegas_gap>0?"+":""}${t.vegas_gap.toFixed(1)}</td><td>${t.prime_losses}</td></tr>`).join("");
+ }
+ draw();
+ // scatter
+ (function(){const s=$("#scatter"),L=60,R=930,Tp=20,B=420;
+  const xs=T.map(t=>t.hope),ys=T.map(t=>t.po_w/t.n_seasons);
+  const x0=Math.min(...xs)-.01,x1=Math.max(...xs)+.01,y1=Math.max(...ys)*1.1;
+  const X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>B-v/y1*(B-Tp);
+  let h="";for(let v=Math.ceil(x0*50)/50;v<=x1;v+=.02)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${B}" stroke="#22324a"/><text x="${X(v)}" y="${B+16}" text-anchor="middle">${Math.round(v*100)}%</text>`;
+  for(let v=0;v<=y1;v+=.25)h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#22324a"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`;
+  h+=`<text x="${(L+R)/2}" y="${B+36}" text-anchor="middle">Average pregame win chance (point spread)</text><text transform="translate(16 ${(Tp+B)/2}) rotate(-90)" text-anchor="middle">Playoff wins per season</text>`;
+  T.forEach(t=>{const d=t.team==="DAL",cx=X(t.hope),cy=Y(t.po_w/t.n_seasons);
+   h+=`<g class="pt" data-t="${t.team}"><circle cx="${cx}" cy="${cy}" r="${d?9:6}" fill="${d?"#3b6fd8":"#56657a"}" stroke="${d?"#fff":"none"}" stroke-width="2"/><text x="${cx+(d?12:9)}" y="${cy+4}" style="fill:${d?"#e8edf4":"#8a9ab0"};font-size:${d?13:10}px;font-weight:${d?700:400}">${t.team}</text></g>`});
+  s.innerHTML=h;
+  s.querySelectorAll(".pt").forEach(g=>{const t=by[g.dataset.t];g.onmousemove=e=>showTip(e,`<b>${NAMES[t.team]}</b><br>Pregame win chance ${pct(t.hope)}<br>Playoffs ${t.po_w}-${t.po_l}, ${t.conf_games} conf. title games, ${t.sb_wins} rings`);g.onmouseleave=hideTip});
+ })();
+ // seasons chart
+ (function(){const s=$("#seasons"),S=dal.seasons,L=40,R=950,Tp=16,B=250,n=S.length,bw=(R-L)/n;
+  const Y=v=>B-v/17*(B-Tp);let h="";
+  for(let v=0;v<=16;v+=4)h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#22324a"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  S.forEach((x,i)=>{const cx=L+i*bw;
+   const end=x.season===2026?"in progress":!x.made?"missed":(x.po_w===0?"one and done":"won "+x.po_w);
+   h+=`<g class="sb" data-i="${i}"><rect x="${cx+bw*.12}" y="${Y(x.exp)}" width="${bw*.36}" height="${B-Y(x.exp)}" fill="#56657a"/><rect x="${cx+bw*.5}" y="${Y(x.w)}" width="${bw*.36}" height="${B-Y(x.w)}" fill="#3b6fd8"/>`;
+   if(x.blown)h+=`<text x="${cx+bw/2}" y="${Y(Math.max(x.exp,x.w))-5}" text-anchor="middle" style="fill:#e2483d;font-weight:700">${x.blown}</text>`;
+   h+=`<text x="${cx+bw/2}" y="${B+15}" text-anchor="middle">${String(x.season).slice(2)}</text><text x="${cx+bw/2}" y="${B+30}" text-anchor="middle" transform="rotate(50 ${cx+bw/2} ${B+30})" style="font-size:9.5px;fill:${end==="one and done"?"#e2483d":"#8a9ab0"}" >${end}</text></g>`});
+  s.innerHTML=h;
+  s.querySelectorAll(".sb").forEach(g=>{const x=S[g.dataset.i];g.onmousemove=e=>showTip(e,`<b>${x.season}</b>: ${x.w}-${x.l}<br>Spreads implied ${x.exp} wins<br>Playoffs: ${x.made?x.po_w+"-"+x.po_l:"missed"}<br>Blown games: ${x.blown}`);g.onmouseleave=hideTip});
+ })();
+ // blown table
+ $("#blown tbody").innerHTML=dal.blown_list.map(b=>`<tr><td>${b.season}</td><td>${b.game_type==="REG"?"Week "+b.week:ROUND[b.game_type]} vs ${NAMES[b.opp]}</td><td>L ${b.pf}-${b.pa}</td><td>${b.max_lead} pts</td><td>${pct(b.max_wp)}</td></tr>`).join("");
+ // rivals
+ (function(){const s=$("#rivals"),R=D.rivals||{};const ent=Object.entries(R).sort((a,b)=>b[1]-a[1]);const mx=Math.max(...ent.map(e=>e[1]));let h="";
+  ent.forEach(([k,v],i)=>{const y=14+i*36;h+=`<text x="120" y="${y+16}" text-anchor="end" style="fill:#e8edf4;font-size:13px">${NAMES[k]}</text><rect x="130" y="${y}" width="${v/mx*700}" height="24" rx="3" fill="#e2483d"/><text x="${136+v/mx*700}" y="${y+17}" style="fill:#e8edf4;font-size:13px">${v} losses</text>`});
+  s.innerHTML=h})();
+ $("#asof").textContent="Data through "+D.asof+".";
+});
+</script>
+</body>
+</html>

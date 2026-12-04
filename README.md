@@ -1,1 +1,43 @@
-# cowboys-misery-index
+# The Cowboys Misery Index
+
+**Live:** https://swarmdeepsea.github.io/cowboys-misery-index/
+
+How miserable has it been to be a Dallas Cowboys fan since 2000? This app scores all 32 NFL fanbases on six kinds of pain, from real game and play-by-play data, and lets you reweight them live.
+
+With the default weights the Cowboys rank **#2 of 32** (behind the Chargers). Highlights, 2000 to Dec 3, 2026:
+
+| Stat | Cowboys | Note |
+| --- | --- | --- |
+| NFC title games reached | 0 | Only MIA, CLE, HOU also have 0 |
+| Playoff record | 4-10 | 10 trips, 6 one-and-dones |
+| Primetime + Thanksgiving losses | 72 | Most in the NFL |
+| False-hope seasons | 9 | Won 62.5%+ of first-half games, then 0 playoff wins |
+| Blown games | 41 | Led, had an 80%+ win chance, lost |
+
+## Metrics
+- **Heartbreak**: share of losses where the team led and the nflverse win-probability model had it at 80% or better.
+- **Playoff pain**: (one-and-done exits + playoff losses as favourite) per playoff trip, times the square root of trips.
+- **False hope**: finished seasons with a 62.5%+ first half and zero playoff wins.
+- **Vegas letdown**: spread-implied regular-season wins minus actual wins (spread to win chance: normal curve, sd 13.45).
+- **Spotlight losses**: losses kicking off 7pm ET or later, plus Thanksgiving.
+- **No payoff**: conference title games (1 each) and Super Bowl wins (2 each), counted against misery.
+
+Each input is z-scored across the 32 teams, weighted, summed, and rescaled 0 to 100. Relocated franchises are merged (STL→LA, SD→LAC, OAK→LV).
+
+## Data sources
+- Games, scores, spreads, kickoff times: [nflverse/nfldata `games.csv`](https://github.com/nflverse/nfldata/blob/master/data/games.csv) (Lee Sharpe)
+- Play-by-play and win probability 2000 to 2026: [nflverse-data pbp releases](https://github.com/nflverse/nflverse-data/releases/tag/pbp)
+
+## Rebuild the data
+```bash
+pip install pandas pyarrow
+mkdir -p pbp && for y in $(seq 2000 2026); do curl -sL -o pbp/pbp_$y.parquet https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_$y.parquet; done
+curl -sL -o games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
+python extract.py     # -> pbp_game_summary.csv
+python metrics.py     # -> misery.json, misery.web.json
+cp misery.web.json misery.json   # the page reads misery.json
+```
+
+The site is one static `index.html` with no build step.
+
+Built for [poidh bounty #1571](https://poidh.xyz/base/bounty/1571). MIT licensed.
