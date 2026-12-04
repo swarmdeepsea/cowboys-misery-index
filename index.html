@@ -49,6 +49,7 @@ button.pill{font:inherit}
 .gcard .sc{font-size:20px;font-weight:800;margin:2px 0 4px}
 .gcard p{margin:0 0 6px;font-size:14px;color:var(--silver)}
 .gcard a{font-size:13px}
+#blown td:nth-child(3){white-space:nowrap}
 .sliders label{display:block;font-size:14px;margin-bottom:12px}
 .sliders input{width:100%}
 .sliders small{color:var(--mute);display:block}
@@ -71,14 +72,14 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
 <header><div class="wrap">
   <div class="kicker">The Cowboys Misery Index · NFL, 2000 to today</div>
   <h1>Cowboys fans have had the <span class="rank" id="h-rank">#2</span> most miserable ride in the NFL since 2000.</h1>
-  <p class="lead">Not the worst team. The worst <em>feeling</em>. We scored all 32 fanbases on blown leads, false hope, playoff flops, Vegas letdowns and losses on the biggest stage, using every game and every play since 2000.</p>
+  <p class="lead"><b style="color:var(--ink)">The worst playoff record (4-10) of the 16 teams with 10+ playoff trips since 2000.</b> Not the worst team. The worst <em>feeling</em>. We scored all 32 fanbases on blown leads, false hope, playoff flops, Vegas letdowns and losses on the biggest stage, using every game and every play since 2000.</p>
   <div class="cards" id="cards"></div>
   <div class="fresh" id="fresh"></div>
 </div></header>
 
 <section><div class="wrap">
   <h2>The playoff graveyard: all 10 January losses since 2000</h2>
-  <p class="sub">4 wins, 10 losses. No trip past the divisional round since the 1995 season. Peak win chance is the highest the nflverse model gave Dallas during the game.</p>
+  <p class="sub">4 wins, 10 losses. No trip past the divisional round since the 1995 season. Scores list Dallas first. Peak win chance is the highest the nflverse model gave Dallas during the game.</p>
   <div class="grave" id="grave"></div>
 </div></section>
 
@@ -131,7 +132,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
 <section><div class="wrap">
   <h2>The heartbreak file: the 12 surest leads they lost (of 41)</h2>
   <p class="sub">Losses where the Cowboys led and the win-probability model gave them at least an 80% chance at some point. Sorted by how sure it looked.</p>
-  <div class="tscroll"><table class="games" id="blown"><thead><tr><th>Season</th><th>Game</th><th>Final</th><th>Peak lead</th><th>Peak win chance</th></tr></thead><tbody></tbody></table></div>
+  <div class="tscroll"><table class="games" id="blown"><thead><tr><th>Season</th><th>Game</th><th>Final (Dallas first)</th><th>Peak lead</th><th>Peak win chance</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <section><div class="wrap">
@@ -189,7 +190,7 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
  const cards=[
   [dal.conf_games,"NFC title games reached since 2000","Only the "+zeroCon.slice(0,-1).join(", ")+" and "+zeroCon.slice(-1)+" also have zero conference title trips"],
   [dal.po_w+"-"+dal.po_l,"playoff record","in "+dal.po_apps+" trips; "+dal.one_and_done+" one-and-dones"],
-  [dal.prime_losses,"primetime and Thanksgiving losses",primeRank===1?"Most in the NFL":"#"+primeRank+" in the NFL"],
+  [dal.prime_losses,"primetime and Thanksgiving losses",(primeRank===1?"Most in the NFL":"#"+primeRank+" in the NFL")+". Night games alone: Giants 61, Dallas 56"],
   [dal.false_hope,"false-hope seasons","Hot first half, zero playoff wins"],
   [dal.blown,"blown games","Led with an 80%+ win chance, lost"]];
  $("#cards").innerHTML=cards.map(c=>`<div class="card"><b>${c[0]}</b><span>${c[1]}</span><span class="vs">${c[2]}</span></div>`).join("");
@@ -207,12 +208,12 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
   const mn=Math.min(...T.map(t=>t.raw)),mx=Math.max(...T.map(t=>t.raw));
   T.forEach(t=>t.score=mx>mn?(t.raw-mn)/(mx-mn)*100:0);
   const ranked=[...T].sort((a,b)=>b.score-a.score); ranked.forEach((t,i)=>t.rank=i+1);
-  const r=dal.rank; $("#h-rank").textContent="#"+r;
+  const r=dal.rank; $("#h-rank").textContent=W.every(w=>w===0)?"#?":"#"+r;
   const top=ranked[0];
   $("#verdict").innerHTML= W.every(w=>w===0)?"Set at least one weight above 0 to rank the fanbases.":r===1?`With these weights, Cowboys fans have it <b>worst of all 32</b>.`:`With these weights, Cowboys fans rank <b>#${r} of 32</b>. Only ${ranked.slice(0,r-1).map(t=>NAMES[t.team]).join(", ")} fans have it worse.`;
   const cols=[["rank","#"],["team","Team"],["score","Misery"],["blown","Blown"],["po","Playoffs"],["one_and_done","1-and-done"],["false_hope","False hope"],["vegas_gap","vs Vegas"],["prime_losses","Spotlight L"]];
   $("#league thead").innerHTML="<tr>"+cols.map(c=>`<th data-k="${c[0]}" tabindex="0" role="button" aria-label="Sort by ${c[1]}">${c[1]}</th>`).join("")+"</tr>";
-  document.querySelectorAll("#league th").forEach(th=>{th.onclick=()=>{sortKey=th.dataset.k;draw()};th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sortKey=th.dataset.k;draw()}}});
+  document.querySelectorAll("#league th").forEach(th=>{th.onclick=()=>{sortKey=th.dataset.k;draw()};th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sortKey=th.dataset.k;draw();const f=document.querySelector(`#league th[data-k="${sortKey}"]`);if(f)f.focus()}}});
   const sk={rank:t=>-t.rank,team:t=>NAMES[t.team],po:t=>-t.po_w,vegas_gap:t=>-t.vegas_gap}[sortKey]||(t=>t[sortKey]);
   const rows=[...T].sort((a,b)=>{const x=sk(a),y=sk(b);return typeof x==="string"?x.localeCompare(y):y-x});
   $("#league tbody").innerHTML=rows.map(t=>`<tr class="${t.team==="DAL"?"dal":""}"><td>${t.rank}</td><td>${NAMES[t.team]}</td><td><span class="bar" style="width:${t.score*.7}px"></span>${t.score.toFixed(0)}</td><td>${t.blown}</td><td>${t.po_w}-${t.po_l}</td><td>${t.one_and_done}</td><td>${t.false_hope}</td><td>${t.vegas_gap>0?"+":""}${t.vegas_gap.toFixed(1)}</td><td>${t.prime_losses}</td></tr>`).join("");
@@ -274,7 +275,7 @@ fetch("misery.json").then(r=>r.json()).then(D=>{
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();run()},{threshold:.35});io.observe(s)})();
  // playoff graveyard (facts: nflverse games.csv; box scores: Pro-Football-Reference)
  const GRAVE=[[2023,"WC","GB",1,32,48,60,"202401140dal","12-5 and the NFC's No. 2 seed, down 27-0 at home to the No. 7 Packers."],
-  [2022,"DIV","SF",0,12,19,63,"202301220sfo","The last drive dies on a direct snap to Ezekiel Elliott at center."],
+  [2022,"DIV","SF",0,12,19,63,"202301220sfo","On the final drive, a trick play with Ezekiel Elliott lined up at center goes nowhere."],
   [2021,"WC","SF",1,17,23,56,"202201160dal","Dak Prescott's QB draw on the final play; the clock runs out before the spike."],
   [2018,"DIV","LA",0,22,30,64,"201901120ram","The Rams run all over them at the Coliseum."],
   [2016,"DIV","GB",1,31,34,62,"201701150dal","13-3 with rookies Dak and Zeke. Rodgers finds Jared Cook on the sideline; Mason Crosby's 51-yarder at the gun."],
